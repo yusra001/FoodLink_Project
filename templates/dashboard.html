@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin HQ - FoodLink Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Nunito', sans-serif; }
+        
+        /* Sidebar Style */
+        .sidebar { height: 100vh; background: #2c3e50; color: white; position: fixed; width: 250px; padding: 20px; }
+        .sidebar h3 { font-weight: 700; letter-spacing: 1px; margin-bottom: 40px; }
+        .nav-link { color: rgba(255,255,255,0.8); margin-bottom: 10px; font-size: 1.1rem; }
+        .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); border-radius: 10px; }
+        .main-content { margin-left: 250px; padding: 30px; }
+
+        /* Cards */
+        .stat-card { border: none; border-radius: 15px; padding: 20px; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .bg-gradient-primary { background: linear-gradient(45deg, #4e73df, #224abe); }
+        .bg-gradient-success { background: linear-gradient(45deg, #1cc88a, #13855c); }
+        .bg-gradient-warning { background: linear-gradient(45deg, #f6c23e, #dda20a); }
+
+        /* Table */
+        .table-container { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3><i class="fas fa-utensils"></i> FoodLink</h3>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+            <a class="nav-link" href="#"><i class="fas fa-users me-2"></i> Volunteers</a>
+            <a class="nav-link" href="#"><i class="fas fa-box-open me-2"></i> Donations</a>
+            <br><br><br>
+            <a href="/logout" class="btn btn-danger w-100 rounded-pill mt-auto">Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-dark">Dashboard Overview</h2>
+            <div class="text-muted">Welcome, Admin</div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-primary">
+                    <h3>{{ donations|length }}</h3>
+                    <p class="mb-0">Total Donations</p>
+                    <i class="fas fa-calendar fa-2x float-end opacity-50" style="margin-top: -30px;"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-success">
+                    {% set delivered_count = namespace(value=0) %}
+                    {% for d in donations %}
+                        {% if d['status'] == 'Delivered' %}
+                            {% set delivered_count.value = delivered_count.value + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    <h3>{{ delivered_count.value }}</h3>
+                    <p class="mb-0">Successfully Delivered</p>
+                    <i class="fas fa-check-circle fa-2x float-end opacity-50" style="margin-top: -30px;"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-warning">
+                     {% set pending_count = namespace(value=0) %}
+                     {% for d in donations %}
+                         {% if d['status'] == 'Pending' %}
+                             {% set pending_count.value = pending_count.value + 1 %}
+                         {% endif %}
+                     {% endfor %}
+                    <h3>{{ pending_count.value }}</h3>
+                    <p class="mb-0">Pending Requests</p>
+                    <i class="fas fa-clock fa-2x float-end opacity-50" style="margin-top: -30px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="table-container">
+                    <h5 class="fw-bold mb-3">Live Donation Tracker</h5>
+                    <table class="table align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Donor</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for donation in donations %}
+                            <tr>
+                                <td>{{ donation['food_name'] }} <br> <small class="text-muted">{{ donation['quantity'] }}</small></td>
+                                <td>{{ donation['donor_name'] }}</td>
+                                <td>
+                                    {% if donation['status'] == 'Pending' %}
+                                        <span class="status-badge bg-warning text-dark">Pending</span>
+                                    {% elif donation['status'] == 'Assigned' %}
+                                        <span class="status-badge bg-primary text-white">Assigned</span>
+                                    {% else %}
+                                        <span class="status-badge bg-success text-white">Delivered</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if donation['status'] == 'Pending' %}
+                                    <form action="/assign/{{ donation['id'] }}" method="POST" class="d-flex">
+                                        <select name="volunteer_name" class="form-select form-select-sm me-2" style="width: 120px;" required>
+                                            {% for vol in volunteers %}
+                                            <option value="{{ vol['name'] }}">{{ vol['name'] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-dark"><i class="fas fa-paper-plane"></i></button>
+                                    </form>
+                                    {% else %}
+                                        <span class="text-muted small">--</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="table-container text-center">
+                    <h5 class="fw-bold mb-3">Impact Analytics</h5>
+                    <canvas id="myChart"></canvas> </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Data from Backend (Converted to JS logic for demo)
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'doughnut', // Donut Chart Style
+            data: {
+                labels: ['Pending', 'Delivered', 'Assigned'],
+                datasets: [{
+                    label: '# of Donations',
+                    data: [{{ pending_count.value }}, {{ delivered_count.value }}, {{ donations|length - pending_count.value - delivered_count.value }}],
+                    backgroundColor: [
+                        '#f6c23e', // Yellow for Pending
+                        '#1cc88a', // Green for Delivered
+                        '#4e73df'  // Blue for Assigned
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    </script>
+
+</body>
+</html>

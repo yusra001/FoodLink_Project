@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Receiver Panel - FoodLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .navbar-custom { background: linear-gradient(to right, #4e54c8, #8f94fb); }
+        .food-card { background: white; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        .btn-request { background-color: #4e54c8; color: white; border: none; width: 100%; border-radius: 6px; padding: 8px; font-weight: 600; }
+        .btn-request:hover { background-color: #3b3f99; color: white; }
+        .status-box { padding: 15px; border-radius: 10px; background: white; margin-bottom: 10px; border-left: 5px solid #ddd; }
+        .status-requested { border-left-color: #ffc107; }
+        .status-assigned { border-left-color: #17a2b8; }
+        .status-delivered { border-left-color: #28a745; }
+        /* Animation for Alert Fade Out */
+        .fade-out { opacity: 0; transition: opacity 0.5s ease-out; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom px-4 shadow-sm">
+        <span class="navbar-brand fw-bold"><i class="fas fa-hand-holding-heart"></i> FoodLink Receiver</span>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white">Hello, {{ user_name }}</span>
+            <a href="/logout" class="btn btn-sm btn-light text-primary rounded-pill fw-bold">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        
+        <div id="alert-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} shadow-sm">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="row">
+            <div class="col-md-7">
+                <h4 class="mb-4 text-primary fw-bold"><i class="fas fa-utensils"></i> Available Food</h4>
+                {% if available_food %}
+                    <div class="row">
+                        {% for food in available_food %}
+                        <div class="col-md-6 mb-4">
+                            <div class="food-card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="fw-bold mb-0">{{ food['food_name'] }}</h5>
+                                    
+                                    {% if food['food_type'] == 'Veg' %}
+                                        <span class="badge bg-success"><i class="fas fa-leaf"></i> Veg</span>
+                                    {% else %}
+                                        <span class="badge bg-danger"><i class="fas fa-drumstick-bite"></i> Non-Veg</span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="text-muted small mb-1"><strong><i class="fas fa-clock"></i> Consume within:</strong> {{ food['shelf_life'] }}</p>
+                                <p class="text-muted small mb-1">Donor: {{ food['donor_name'] }}</p>
+                                <p class="text-muted small mb-1">Qty: {{ food['quantity'] }}</p>
+                                <p class="text-muted small mb-1"><i class="fas fa-map-marker-alt text-danger"></i> {{ food['address'] }}</p>
+                                
+                                <p class="text-muted small mb-3">
+                                    <i class="fas fa-phone-alt text-success"></i> 
+                                    <a href="tel:{{ food['phone'] }}" class="text-decoration-none text-dark fw-bold">{{ food['phone'] }}</a>
+                                </p>
+                                
+                                <form action="/request_food/{{ food['id'] }}" method="POST">
+                                    <button type="submit" name="pickup_type" value="delivery" class="btn btn-request mb-2">
+                                        Request Delivery (Volunteer) <i class="fas fa-motorcycle ms-1"></i>
+                                    </button>
+                                    <button type="submit" name="pickup_type" value="self" class="btn btn-outline-success w-100 btn-sm fw-bold">
+                                        I will Pick it Myself <i class="fas fa-walking ms-1"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-secondary">No new food donations available right now.</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-5">
+                <h4 class="mb-4 text-secondary fw-bold"><i class="fas fa-history"></i> My Request Status</h4>
+                {% if my_requests %}
+                    {% for item in my_requests %}
+                    <div class="status-box status-{% if item['status'] == 'Requested' %}requested{% elif item['status'] == 'Assigned' %}assigned{% else %}delivered{% endif %} shadow-sm">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="fw-bold">{{ item['food_name'] }}</h6>
+                            <span class="badge bg-secondary">{{ item['status'] }}</span>
+                        </div>
+                        <p class="small text-muted mb-0 mt-2">
+                            {% if item['status'] == 'Requested' %} Waiting for Admin...
+                            {% elif item['status'] == 'Assigned' %} <strong>Assignee:</strong> {{ item['assigned_to'] }}
+                            {% else %} Enjoy your meal! {% endif %}
+                        </p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">You haven't requested anything yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            let alerts = document.querySelectorAll('.alert');
+            if (alerts.length > 0) {
+                setTimeout(function() {
+                    alerts.forEach(function(alert) {
+                        alert.classList.add('fade-out');
+                        setTimeout(function() { alert.remove(); }, 500);
+                    });
+                }, 3000);
+            }
+        };
+    </script>
+</body>
+</html>

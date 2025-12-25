@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodLink - Zero Hunger Mission</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1488459716781-31db52582fe9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 150px 0;
+            text-align: center;
+        }
+
+        /* Steps Section */
+        .step-card { border: none; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 100%; transition: transform 0.3s; }
+        .step-card:hover { transform: translateY(-10px); }
+        .step-icon { width: 70px; height: 70px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #28a745; margin: 0 auto 20px; }
+        
+        /* Role Section */
+        .role-box { padding: 20px; border-radius: 10px; color: white; margin-bottom: 20px; }
+        .role-donor { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .role-vol { background: linear-gradient(45deg, #ff9966, #ff5e62); }
+        .role-admin { background: linear-gradient(45deg, #4e54c8, #8f94fb); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="fas fa-leaf text-success"></i> FoodLink</a>
+            <div>
+                <a href="/login" class="btn btn-outline-light me-2">Login</a>
+                <a href="/register" class="btn btn-warning fw-bold">Join Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <h1 class="display-3 fw-bold">Don't Waste. Just Share.</h1>
+            <p class="lead mb-4">India's trusted platform bridging the gap between surplus food and hungry stomachs.</p>
+            <a href="#how-it-works" class="btn btn-success btn-lg rounded-pill px-4 me-2">How it Works?</a>
+        </div>
+    </header>
+
+    <section id="how-it-works" class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">🔄 How The System Works</h2>
+            <p class="text-muted">A simple 4-step process to save lives.</p>
+        </div>
+
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-icon"><i class="fas fa-utensils"></i></div>
+                    <h5>1. Donor Posts Food</h5>
+                    <p class="small text-muted">Restaurants or families upload details of leftover food.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-icon text-primary"><i class="fas fa-user-shield"></i></div>
+                    <h5>2. Admin Assigns</h5>
+                    <p class="small text-muted">The Admin checks the request and assigns a nearby Volunteer.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-icon text-warning"><i class="fas fa-motorcycle"></i></div>
+                    <h5>3. Volunteer Picks Up</h5>
+                    <p class="small text-muted">Volunteer gets the notification, picks up food, and drives to the location.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-icon text-danger"><i class="fas fa-heart"></i></div>
+                    <h5>4. Receiver Eats</h5>
+                    <p class="small text-muted">Food reaches the hungry (Orphanages/Slums). Mission Accomplished!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-light py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">👥 Who Plays What Role?</h2>
+                <p class="text-muted">Join the community as per your capability.</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="role-box role-donor">
+                        <h3><i class="fas fa-hand-holding-heart"></i> The Donor</h3>
+                        <p>Anyone who has extra food. You don't need money to help, just a kind heart and surplus food.</p>
+                        <ul>
+                            <li>Posts Food Details</li>
+                            <li>Tracks Donation Status</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="role-box role-vol">
+                        <h3><i class="fas fa-biking"></i> The Volunteer</h3>
+                        <p>The real heroes on wheels. They bridge the gap by transporting food.</p>
+                        <ul>
+                            <li>Receives Pickup Tasks</li>
+                            <li>Delivers to Needy</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="role-box role-admin">
+                        <h3><i class="fas fa-laptop-code"></i> The Admin</h3>
+                        <p>The system manager. Ensures every food packet reaches the right destination safely.</p>
+                        <ul>
+                            <li>Monitors All Activities</li>
+                            <li>Assigns Tasks</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white text-center py-4">
+        <p class="mb-0">© 2025 FoodLink Project. Made for Humanity. ❤️</p>
+    </footer>
+
+</body>
+</html>

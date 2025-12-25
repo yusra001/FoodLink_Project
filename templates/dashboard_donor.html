@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Donations - FoodLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .dashboard-header { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; padding: 40px; border-radius: 0 0 20px 20px; text-align: center; }
+        
+        .donation-card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-left: 6px solid #ddd; }
+        
+        /* Status Colors */
+        .status-Pending { border-left-color: #ffc107; }   /* Yellow */
+        .status-Requested { border-left-color: #fd7e14; } /* Orange */
+        .status-Assigned { border-left-color: #17a2b8; }  /* Blue */
+        .status-Delivered { border-left-color: #28a745; } /* Green */
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light bg-white shadow-sm px-4">
+        <span class="navbar-brand fw-bold text-success">🍏 FoodLink Donor Panel</span>
+        <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+    </nav>
+
+    <div class="dashboard-header">
+        <h2>Welcome, {{ user_name }}! 👋</h2>
+        <p>Your small help can feed a hungry stomach.</p>
+        <a href="/donate" class="btn btn-light text-success fw-bold shadow mt-2 px-4 py-2 rounded-pill">
+            <i class="fas fa-plus-circle"></i> Donate Food Now
+        </a>
+    </div>
+
+    <div class="container mt-4">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                <strong><i class="fas fa-bell"></i> Update:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <h4 class="mb-4 text-secondary"><i class="fas fa-history"></i> Your Donation Journey</h4>
+
+        {% if history %}
+            <div class="row">
+                {% for item in history %}
+                <div class="col-md-6">
+                    <div class="donation-card status-{{ item['status'] }}">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">{{ item['food_name'] }}</h5>
+                            
+                            {% if item['status'] == 'Pending' %}
+                                <span class="badge bg-warning text-dark">Waiting for Receiver</span>
+                            {% elif item['status'] == 'Requested' %}
+                                <span class="badge bg-warning text-dark">Requested by NGO</span>
+                            {% elif item['status'] == 'Assigned' %}
+                                <span class="badge bg-info">Volunteer on the Way</span>
+                            {% else %}
+                                <span class="badge bg-success">Successfully Delivered</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="mb-1 text-muted"><small>Quantity:</small> <strong>{{ item['quantity'] }}</strong></p>
+                        <p class="mb-1 text-muted"><small>Pickup From:</small> {{ item['address'] }}</p>
+                        
+                        <hr>
+
+                        <div class="p-2 bg-light rounded">
+                            <small class="d-block text-secondary fw-bold">DESTINATION (Receiver):</small>
+                            
+                            {% if item['requested_by'] %}
+                                <span class="text-primary fw-bold"><i class="fas fa-home"></i> {{ item['requested_by'] }}</span>
+                            {% elif item['drop_address'] != 'Waiting for Assignment' %}
+                                <span class="text-primary fw-bold"><i class="fas fa-map-marker-alt"></i> {{ item['drop_address'] }}</span>
+                            {% else %}
+                                <span class="text-muted fst-italic">-- Not decided yet --</span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="100" class="opacity-50 mb-3">
+                <h5 class="text-muted">No donations yet.</h5>
+                <p>Click the button above to make your first donation!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
